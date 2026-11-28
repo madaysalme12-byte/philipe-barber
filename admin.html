@@ -401,7 +401,7 @@ async function saveServicesConfig(){
  const {data:current,error:readError}=await supabaseClient.from('configuracion_barberia').select('datos').eq('id',1).maybeSingle();
  if(readError)throw readError;
  const savedServices=services.map(s=>({name:String(s.name||''),price:Number(s.price)||0,desc:String(s.desc||'')}));
- const datos={...(current?.datos||{}),...business,services:savedServices};
+ const currentDatos=typeof current?.datos==='string'?JSON.parse(current.datos):(current?.datos||{});const datos={...currentDatos,...business,services:savedServices};
  const {error}=await supabaseClient.from('configuracion_barberia').upsert({id:1,datos:JSON.stringify(datos),actualizado_en:new Date().toISOString()},{onConflict:'id'});
  if(error)throw error;
  business={...business,services:savedServices};
